@@ -1,0 +1,2 @@
+# Preserve PDF bytes and exclude binary content from text diffs and merges.
+*.pdf binary

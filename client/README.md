@@ -2,7 +2,14 @@
 
 React/Vite frontend and Express backend with Neon PostgreSQL, Prisma 6,
 bcrypt passwords and cookie sessions. The portfolio, theme toggle, health
-message, UI and CSS are preserved. No Part 3 features were added.
+message, UI and CSS are preserved. Part 3 now adds authenticated PDF/TXT/Markdown
+uploads and document-grounded Gemini chat. Part 4 now saves conversations in Neon,
+restores documents/history, and disables registration in production.
+
+See the [project README](../README.md) for Gemini key setup, the 14-page PDF
+requirements checklist, current test results, changed files and the Part 4 manual
+verification guide. The following retains the Part 2 V2 setup and historical
+verification notes; no database migration is needed for Parts 3 or 4.
 
 ## Run locally (PowerShell)
 
@@ -69,6 +76,8 @@ when the backend restarts. This is a local coursework setup.
 
 ```powershell
 Set-Location C:\Users\User\Desktop\docchat\server
+# Build the client first: the Part 4 backend suite checks Express static serving.
+npm --prefix ../client run build
 npm test
 # Optional REAL database test: adds and retains one labeled test user per run.
 # It never deletes records or runs migrations.
@@ -108,7 +117,7 @@ Generated passwords were not logged. Existing records were not modified or remov
 - Open the frontend; check portfolio cards, theme toggle and health message.
 - Register with a unique email; check the greeting and new row in Neon Tables.
 - Refresh while the backend remains running; confirm the greeting stays.
-- Log out; confirm forms return and `/api/me` returns `{ user: null }`.
+- Log out; confirm forms return and `/api/me` returns a null user plus `registrationOpen`.
 - Register the same email again; expect 409 and a readable duplicate message.
 - Try an incorrect password; expect 401. Then log in correctly.
 - Try invalid email, blank name and short password; confirm validation errors.

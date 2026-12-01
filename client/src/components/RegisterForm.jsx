@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function RegisterForm({ onLoggedIn }) {
+export default function RegisterForm({ onLoggedIn, disabled = false }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -9,6 +9,7 @@ export default function RegisterForm({ onLoggedIn }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (disabled || submitting) return;
     setError('');
     if (new TextEncoder().encode(password).length > 72) {
       setError('Password must be at most 72 UTF-8 bytes.');
@@ -36,7 +37,7 @@ export default function RegisterForm({ onLoggedIn }) {
     <form className="card auth-form" onSubmit={handleSubmit} aria-labelledby="register-title">
       <h2 id="register-title">Create an account</h2>
       <p>Get started with DocChat.</p>
-      <fieldset disabled={submitting}>
+      <fieldset disabled={submitting || disabled}>
         <label htmlFor="register-name">Name</label>
         <input id="register-name" autoComplete="name" required maxLength={100}
           value={name} onChange={(e) => setName(e.target.value)} />
@@ -49,6 +50,7 @@ export default function RegisterForm({ onLoggedIn }) {
         <small id="password-hint">At least 8 characters; at most 72 UTF-8 bytes.</small>
         <button type="submit">{submitting ? 'Creating account…' : 'Register'}</button>
       </fieldset>
+      {disabled && <p role="note">Sign-up is disabled for this educational demo. Use an account created during development.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   );

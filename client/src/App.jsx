@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import ProjectCard from './components/ProjectCard';
 import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
+import DocumentWorkspace from './components/DocumentWorkspace';
 
 function App() {
   const [dark, setDark] = useState(false);
@@ -12,6 +13,7 @@ function App() {
   const [authError, setAuthError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
   const [sessionCheck, setSessionCheck] = useState(0);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -20,7 +22,11 @@ function App() {
         if (!response.ok) throw new Error('Could not check your session. Please try again.');
         return response.json();
       })
-      .then((data) => setUser(data.user))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setUser(data.user);
+        setRegistrationOpen(data.registrationOpen === true);
+      })
       .catch((error) => {
         if (!controller.signal.aborted) setAuthError(error.message);
       })
@@ -88,11 +94,23 @@ function App() {
           }}>Retry session check</button>
         ) : (
           <div className="auth-grid">
-            <RegisterForm onLoggedIn={onLoggedIn} />
+            <RegisterForm onLoggedIn={onLoggedIn} disabled={!registrationOpen} />
             <LoginForm onLoggedIn={onLoggedIn} />
           </div>
         )}
       </section>
+
+      {user && (
+        <section aria-labelledby="study-title" key={user.id}>
+          <h2 id="study-title">Study with DocChat</h2>
+          <p className="disclaimer">
+            Upload only non-sensitive material you have permission to use. Extracted text is
+            stored in your Neon database account and sent to Google when you ask a question.
+            Free-tier inputs may be used to improve Google’s models and reviewed by humans.
+          </p>
+          <DocumentWorkspace />
+        </section>
+      )}
 
       <ProjectCard
         title="Team Project"

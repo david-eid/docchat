@@ -37,7 +37,7 @@ try {
   const messageCount = await prisma.message.count();
   console.log('PASS: environment loaded, existing models and migration history readable');
   assert.equal((await request('health')).status, 200);
-  assert.deepEqual((await request('me')).data, { user: null });
+  assert.deepEqual((await request('me')).data, { user: null, registrationOpen: true });
   assert.equal((await request('register', {})).status, 400);
   assert.equal((await request('login', {})).status, 400);
 
@@ -54,18 +54,18 @@ try {
   assert.equal('password' in registered.data.user, false);
   console.log('PASS: registration and stored bcrypt hash');
   assert.equal((await request('register', account)).status, 409);
-  assert.deepEqual((await request('me', undefined, registered.cookie)).data, registered.data);
-  assert.deepEqual((await request('me', undefined, registered.cookie)).data, registered.data);
+  assert.deepEqual((await request('me', undefined, registered.cookie)).data, { ...registered.data, registrationOpen: true });
+  assert.deepEqual((await request('me', undefined, registered.cookie)).data, { ...registered.data, registrationOpen: true });
   assert.equal((await request('logout', {}, registered.cookie)).status, 200);
-  assert.deepEqual((await request('me', undefined, registered.cookie)).data, { user: null });
+  assert.deepEqual((await request('me', undefined, registered.cookie)).data, { user: null, registrationOpen: true });
   assert.equal((await request('login', { ...account, password: 'incorrect' })).status, 401);
   const login = await request('login', account);
   assert.equal(login.status, 200);
   assert.ok(login.cookie);
   assert.notEqual(login.cookie, registered.cookie);
-  assert.deepEqual((await request('me', undefined, login.cookie)).data, registered.data);
+  assert.deepEqual((await request('me', undefined, login.cookie)).data, { ...registered.data, registrationOpen: true });
   assert.equal((await request('logout', {}, login.cookie)).status, 200);
-  assert.deepEqual((await request('me', undefined, login.cookie)).data, { user: null });
+  assert.deepEqual((await request('me', undefined, login.cookie)).data, { user: null, registrationOpen: true });
   assert.equal(await prisma.document.count(), documentCount);
   assert.equal(await prisma.message.count(), messageCount);
   assert.deepEqual(await prisma.$queryRaw`SELECT migration_name, finished_at FROM "_prisma_migrations" ORDER BY migration_name`, migrations);

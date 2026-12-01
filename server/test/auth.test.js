@@ -46,7 +46,7 @@ async function request(path, { body, cookie, raw } = {}) {
 test('health and anonymous session work without a database', async () => {
   assert.deepEqual((await request('health')).data, { status: 'ok', message: 'Server is alive' });
   const result = await request('me');
-  assert.deepEqual(result.data, { user: null });
+  assert.deepEqual(result.data, { user: null, registrationOpen: true });
   assert.equal(result.cookie, null);
 });
 
@@ -72,12 +72,12 @@ test('registration, hashed storage, duplicate rejection, login, session persiste
   assert.notEqual(users[0].password, body.password);
   assert.equal(bcrypt.getRounds(users[0].password), 10);
   assert.equal(await bcrypt.compare(body.password, users[0].password), true);
-  assert.deepEqual((await request('me', { cookie })).data, registration.data);
+  assert.deepEqual((await request('me', { cookie })).data, { ...registration.data, registrationOpen: true });
   // A fresh HTTP request carrying the same cookie simulates a page reload.
-  assert.deepEqual((await request('me', { cookie })).data, registration.data);
+  assert.deepEqual((await request('me', { cookie })).data, { ...registration.data, registrationOpen: true });
   assert.equal((await request('register', { body })).status, 409);
   assert.equal((await request('logout', { body: {}, cookie })).status, 200);
-  assert.deepEqual((await request('me', { cookie })).data, { user: null });
+  assert.deepEqual((await request('me', { cookie })).data, { user: null, registrationOpen: true });
   assert.equal((await request('login', { body: { email: body.email, password: 'wrong-password' } })).status, 401);
   assert.equal((await request('login', { body: { email: 'unknown@example.com', password: body.password } })).status, 401);
   assert.equal((await request('login', { body: {} })).status, 400);
@@ -86,11 +86,11 @@ test('registration, hashed storage, duplicate rejection, login, session persiste
   assert.deepEqual(login.data, registration.data);
   const loginCookie = login.cookie.split(';')[0];
   assert.notEqual(loginCookie, cookie);
-  assert.deepEqual((await request('me', { cookie: loginCookie })).data, registration.data);
+  assert.deepEqual((await request('me', { cookie: loginCookie })).data, { ...registration.data, registrationOpen: true });
   const logout = await request('logout', { body: {}, cookie: loginCookie });
   assert.deepEqual(logout.data, { success: true });
   assert.match(logout.cookie, /Expires=Thu, 01 Jan 1970/);
-  assert.deepEqual((await request('me', { cookie: loginCookie })).data, { user: null });
+  assert.deepEqual((await request('me', { cookie: loginCookie })).data, { user: null, registrationOpen: true });
 });
 
 test('Neon HTTP duplicate errors preserve the existing conflict response', async () => {
